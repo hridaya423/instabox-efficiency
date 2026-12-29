@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0B7A4B?style=flat-square"></a>
 </p>
 
-[instabox](https://instabox.sh) bills a box for each second that it runs, and a box with 16 cores costs eight times as much as a box with 2. Agents often pick the largest size, leave the box on while they think, and forget to delete it. This skill makes the agent size each box for the job, pause it in every gap, and delete it at the end. It does not limit how many boxes an agent uses or which checks it runs.
+[instabox](https://instabox.sh) bills a box for each second that it runs, and a box with 16 cores costs eight times as much as a box with 2. Agents often pick the largest size, leave the box on while they think, and forget to delete it. This skill makes the agent size each box for the job, pause it in every gap, and delete temporary boxes at the end. It does not limit how many boxes an agent uses or which checks it runs.
 
 ## Install
 
@@ -39,7 +39,7 @@ Use instabox-efficiency to find out where my instabox credits went.
 | Setup | Builds once, saves a snapshot, and starts later boxes from it |
 | Gaps | Suspends the box when no command runs on it |
 | Splitting | Adds boxes only when each share runs much longer than its setup |
-| Cleanup | Copies the results out, deletes the box, and reports the cost |
+| Cleanup | Copies the results out, deletes temporary boxes, and reports the cost |
 
 To apply the skill to all work, add this line to your `AGENTS.md` or `CLAUDE.md`:
 

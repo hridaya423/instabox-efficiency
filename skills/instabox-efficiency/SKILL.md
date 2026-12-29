@@ -7,6 +7,8 @@ description: Use before creating, forking or resizing an instabox box, when runn
 
 Get the most useful work out of each credit. Use as many boxes as the work keeps busy, and never skip a check the change needs. Cut the waste: idle cores, idle boxes, repeated setup, repeated builds, forgotten disks.
 
+Nothing here is a cap. If the work needs a bigger box, more boxes or a longer run, use them. The user's own instructions come first.
+
 The official `instabox` skill covers the commands. This one covers the choices that decide the bill.
 
 ## What costs money
@@ -27,10 +29,12 @@ Included disk across all boxes: 200 GiB on Pro, 1 TiB on Builder, 5 TiB on Team.
 
 ## Before you create a box
 
-1. Run the narrowest check first, on a machine you already have: the changed package, file or test.
+1. Run the narrowest useful check first: the changed package, file or test. If a machine you already have can run it, use that.
 2. Work out what the job needs: how many cores it keeps busy at once, its peak memory, how long it runs, what it waits on. "Heavy" and "to be safe" are not needs.
 
-   | Work | Start with |
+   These are examples, not limits. Go straight to the size the job needs:
+
+   | Work | Usual fit |
    |---|---|
    | A script, one agent, a job that waits on a network or a model | 2 cores |
    | One package's build or tests, an ordinary test suite | 4 cores |
@@ -43,6 +47,8 @@ Included disk across all boxes: 200 GiB on Pro, 1 TiB on Builder, 5 TiB on Team.
    instabox create --name NAME --vcpus 4 --mem-mib 8192 \
      --auto-suspend 5m --delete-after 12h --meta session=ID
    ```
+
+   `--delete-after` is for temporary boxes. Leave it off a box that someone keeps, such as a development box, or whose work can outlast the deadline.
 
    The free plan has one size and a fixed idle pause: leave out `--vcpus`, `--mem-mib` and `--auto-suspend` there.
 
@@ -68,7 +74,7 @@ Reuse your own box for the next step. A new box pays for its setup again. For a 
   instabox resume NAME && instabox exec NAME -- 'NEXT'
   ```
 
-- **Do not pay for thinking.** Run the agent, the editor and the log reading on your own machine. Send only commands to the box.
+- **Do not pay for thinking on a large box.** If the agent runs outside the box, send only commands to it. If the agent lives in a box, keep that box small and send heavy work to a second one that you pause.
 - **Split when each share runs much longer than its setup.** Ten busy boxes for one hour cost the same as one for ten hours. If every box first builds for 5 minutes to run 1 minute of tests, use one box.
 - **Check the size on a long job.** A few minutes in, read `instabox metrics NAME`. If most cores are idle, resize at the next step.
 - **Cover short memory peaks with swap.** Memory is over half the price. If a job has few busy cores and brief peaks, enlarge `/data/swapfile` instead of doubling the box. Move up a size if it swaps all the time.
@@ -77,13 +83,13 @@ Reuse your own box for the next step. A new box pays for its setup again. For a 
 
 ## Clean up
 
-The task is not done until this is.
+This applies to the temporary boxes you made. Keep a box that the user wants to keep, and pause it. The task is not done until the rest are gone.
 
 1. Copy the results out. `--delete-after` erases the box even in the middle of work, and a fork inherits the source's deadline unless you pass a new one.
 2. Delete the box: `instabox rm --yes NAME`. A paused box still holds its disk. To keep a setup, save a snapshot first, then delete.
 3. A paused box cannot be saved: resume it first. If saving a running box fails on a filesystem freeze, run `instabox stop NAME` and save it while it is stopped.
 4. Delete snapshots you made that a newer one replaces.
-5. Check that `instabox ls --meta session=ID` is empty. In scripts, delete in an `EXIT` trap.
+5. Check that `instabox ls --meta session=ID` shows only boxes you kept on purpose. In scripts, delete in an `EXIT` trap.
 6. Report the cost in one line: boxes, size, hours, dollars, and any waste to avoid next time.
 
 Leave boxes you did not make alone. Report their name, size and last use. Before you delete one with permission, compare its commits and uncommitted files with the main branch, and save a snapshot when anything is unmerged.
@@ -103,4 +109,4 @@ Fix the findings in this order: sizes hardcoded in scripts, boxes nobody deleted
 
 ## Limits
 
-Stay inside the plan. Do not open extra free accounts or move work between accounts to get past a limit. Ask the user before you create a GPU box, or a macOS box, which bills at least 24 hours.
+Stay inside the plan. Do not open extra free accounts or move work between accounts to get past a limit. GPU boxes cost far more per hour, and a macOS box bills at least 24 hours. If the user has not asked for one, check with them first.
